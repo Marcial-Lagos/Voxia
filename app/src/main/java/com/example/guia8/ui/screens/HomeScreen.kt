@@ -1,227 +1,75 @@
 package com.example.guia8.ui.screens
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.guia8.R
+import com.example.guia8.model.Sentido
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    onJugarClick: () -> Unit,
-    onRegistroClick: () -> Unit,
-    onPerfilClick: () -> Unit,
-    mejorPuntaje: Int,
-    cargandoRecord: Boolean,
-    perfilActivoNombre: String?
+    sentido: Sentido, cambiarSentido: (Sentido) -> Unit, onTraducirClick: () -> Unit,
+    onPracticaClick: () -> Unit, onJugarClick: () -> Unit, onRegistroClick: () -> Unit,
+    onPerfilClick: () -> Unit, mejorPuntaje: Int, cargandoRecord: Boolean, perfilActivoNombre: String?
 ) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text("Voxia")
-                },
-                actions = {
-                    TextButton(
-                        onClick = onPerfilClick
-                    ) {
-                        Text("Perfil")
-                    }
-                },
-                colors =
-                    TopAppBarDefaults
-                        .topAppBarColors(
-                            containerColor =
-                                MaterialTheme
-                                    .colorScheme
-                                    .primaryContainer,
-                            titleContentColor =
-                                MaterialTheme
-                                    .colorScheme
-                                    .onPrimaryContainer
-                        )
-            )
+    Column(Modifier.fillMaxSize().background(Papel).safeDrawingPadding().verticalScroll(rememberScrollState())
+        .padding(horizontal = 18.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text("Voxia", color = Tinta, fontSize = 31.sp, fontWeight = FontWeight.Black, letterSpacing = (-1).sp)
+            Spacer(Modifier.weight(1f))
+            TextButton(onClick = onPerfilClick) { Text(perfilActivoNombre ?: sentido.elegir("Mi perfil", "Profilim"), color = Indigo) }
         }
-    ) { innerPadding ->
-
-        Column(
-            modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement =
-                Arrangement.spacedBy(20.dp),
-            horizontalAlignment =
-                Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = "¡Bienvenido a Voxia!",
-                style =
-                    MaterialTheme
-                        .typography
-                        .headlineMedium,
-                color =
-                    MaterialTheme
-                        .colorScheme
-                        .primary
-            )
-
-            Text(
-                text =
-                    "Aprende español jugando con palabras en turco.",
-                style =
-                    MaterialTheme
-                        .typography
-                        .bodyLarge,
-                color =
-                    MaterialTheme
-                        .colorScheme
-                        .onSurface
-            )
-
-            Image(
-                painter =
-                    painterResource(
-                        id = R.drawable.logo
-                    ),
-                contentDescription =
-                    "Logo de Voxia",
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(150.dp),
-                contentScale =
-                    ContentScale.Fit
-            )
-
-            HorizontalDivider()
-
-            Card(
-                modifier =
-                    Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier =
-                        Modifier.padding(16.dp),
-                    verticalArrangement =
-                        Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text =
-                            "Doğru mu? — ¿Es verdad?",
-                        style =
-                            MaterialTheme
-                                .typography
-                                .titleMedium
-                    )
-
-                    Text(
-                        text =
-                            "Decide si la traducción Turco-Español es verdadera o falsa.",
-                        style =
-                            MaterialTheme
-                                .typography
-                                .bodyMedium
-                    )
-
-                    Text(
-                        text =
-                            if (
-                                perfilActivoNombre != null
-                            ) {
-                                "Perfil activo: $perfilActivoNombre"
-                            } else {
-                                "Sin perfil activo"
-                            },
-                        style =
-                            MaterialTheme
-                                .typography
-                                .bodyMedium
-                    )
-
-                    if (cargandoRecord) {
-                        CircularProgressIndicator()
-                    } else {
-                        Text(
-                            text =
-                                "🏆 Mejor puntaje: $mejorPuntaje",
-                            style =
-                                MaterialTheme
-                                    .typography
-                                    .titleSmall,
-                            color =
-                                MaterialTheme
-                                    .colorScheme
-                                    .primary
-                        )
-                    }
-                }
-            }
-
-            Button(
-                onClick = onJugarClick,
-                modifier =
-                    Modifier.fillMaxWidth(),
-                enabled = perfilActivoNombre != null
-            ) {
-                Text("Jugar Doğru mu?")
-            }
-
-            if (perfilActivoNombre == null) {
-                Text(
-                    text =
-                        "Registra o selecciona un perfil para guardar tu puntaje.",
-                    style =
-                        MaterialTheme
-                            .typography
-                            .bodySmall
-                )
-            }
-
-            OutlinedButton(
-                onClick = onRegistroClick,
-                modifier =
-                    Modifier.fillMaxWidth()
-            ) {
-                Text("Registrarse")
-            }
+        Column(Modifier.fillMaxWidth().clip(Forma).background(Tinta)) {
+            Image(painterResource(R.drawable.viaje_voxia), contentDescription = null, contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().aspectRatio(2.65f))
+            Text(sentido.elegir("¡Hola, explorador!", "Merhaba, kâşif!"), color = Color.White,
+                fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp))
+        }
+        SelectorIdioma(sentido, cambiarSentido)
+        RutaAprendizaje("💬", sentido.elegir("Traducir una frase", "Bir cümle çevir"),
+            sentido.elegir("Escribe y escucha cómo se dice.", "Yaz, çevir ve sesli dinle."), Menta, onTraducirClick)
+        RutaAprendizaje("🃏", sentido.elegir("Practicar vocabulario", "Kelimelerle çalış"),
+            sentido.elegir("Voltea la tarjeta y prueba tu voz.", "Kartı çevir ve kelimeyi söyle."), Lila, onPracticaClick)
+        RutaAprendizaje("🏆", "Doğru mu?", sentido.elegir("¿Verdadero o falso? Récord: ", "Doğru mu, yanlış mı? Rekor: ") +
+            (if (cargandoRecord) "…" else mejorPuntaje.toString()), Miel,
+            onJugarClick)
+        if (perfilActivoNombre == null) {
+            Text(sentido.elegir("Elige un perfil para guardar el puntaje del juego.", "Oyun puanını kaydetmek için bir profil seç."),
+                color = Tinta, style = MaterialTheme.typography.bodySmall)
+        }
+        OutlinedButton(onClick = onRegistroClick, modifier = Modifier.fillMaxWidth()) {
+            Text(sentido.elegir("Registrarse", "Kaydol"), color = Indigo)
         }
     }
 }
 
-@Preview(showBackground = true)
 @Composable
-fun HomeScreenPreview() {
-    MaterialTheme {
-        HomeScreen(
-            onJugarClick = {},
-            onRegistroClick = {},
-            onPerfilClick = {},
-            mejorPuntaje = 4,
-            cargandoRecord = false,
-            perfilActivoNombre = "Perfil de prueba"
-        )
+private fun RutaAprendizaje(simbolo: String, titulo: String, detalle: String, color: Color, abrir: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(Forma).background(color).clickable(role = Role.Button, onClick = abrir)
+        .padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.size(44.dp).background(Color.White.copy(alpha = .72f), RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) {
+            Text(simbolo, fontSize = 23.sp)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(titulo, color = Tinta, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Text(detalle, color = Tinta, style = MaterialTheme.typography.bodySmall)
+        }
+        Text("›", color = Tinta, fontSize = 25.sp)
     }
 }

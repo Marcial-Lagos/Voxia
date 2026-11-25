@@ -15,6 +15,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.safeDrawingPadding
+import com.example.guia8.model.Sentido
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -36,6 +41,7 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun JuegoScreen(
+    sentido: Sentido,
     viewModel: JuegoViewModel,
     onVolverInicio: () -> Unit
 ) {
@@ -59,6 +65,7 @@ fun JuegoScreen(
 
     if (estado.juegoTerminado) {
         JuegoTerminado(
+            sentido = sentido,
             puntaje = estado.puntaje,
             totalTarjetas = viewModel.totalTarjetas,
             mejorPuntaje = estado.mejorPuntaje,
@@ -72,7 +79,7 @@ fun JuegoScreen(
 
     Column(
         modifier = Modifier
-            .fillMaxSize()
+            .fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -84,7 +91,7 @@ fun JuegoScreen(
         )
 
         Text(
-            text = "¿Es verdad?",
+            text = sentido.elegir("¿Es verdad?", "Doğru mu, yanlış mı?"),
             style = MaterialTheme.typography.titleMedium
         )
 
@@ -94,7 +101,7 @@ fun JuegoScreen(
             CircularProgressIndicator()
         } else {
             Text(
-                text = "🏆 Mejor puntaje: ${estado.mejorPuntaje}",
+                text = sentido.elegir("🏆 Mejor puntaje: ${estado.mejorPuntaje}", "🏆 Rekor: ${estado.mejorPuntaje}"),
                 style = MaterialTheme.typography.bodyLarge
             )
         }
@@ -102,13 +109,15 @@ fun JuegoScreen(
         Spacer(modifier = Modifier.height(20.dp))
 
         Text(
-            text = "Pregunta ${estado.indiceActual + 1} de ${viewModel.totalTarjetas}",
+            text = sentido.elegir("Pregunta ${estado.indiceActual + 1} de ${viewModel.totalTarjetas}", "Soru ${estado.indiceActual + 1} / ${viewModel.totalTarjetas}"),
             style = MaterialTheme.typography.bodyMedium
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Card(
+            shape = Forma,
+            colors = CardDefaults.cardColors(containerColor = Lila, contentColor = Tinta),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -119,7 +128,7 @@ fun JuegoScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = tarjeta.palabraTurca,
+                    text = sentido.elegir(tarjeta.traduccionMostrada, tarjeta.palabraTurca),
                     fontSize = 42.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
@@ -131,9 +140,9 @@ fun JuegoScreen(
                 )
 
                 Text(
-                    text = tarjeta.traduccionMostrada,
+                    text = sentido.elegir(tarjeta.palabraTurca, tarjeta.traduccionMostrada),
                     fontSize = 32.sp,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = Indigo,
                     textAlign = TextAlign.Center
                 )
             }
@@ -148,9 +157,9 @@ fun JuegoScreen(
         ) {
             Text(
                 text = if (estado.respuestaCorrecta == true) {
-                    "¡Correcto! +1 punto"
+                    sentido.elegir("¡Correcto! +1 punto", "Doğru! +1 puan")
                 } else {
-                    "Incorrecto. Pierdes una vida"
+                    sentido.elegir("Incorrecto. Pierdes una vida", "Bu kez olmadı. Bir can gitti.")
                 },
                 style = MaterialTheme.typography.titleMedium,
                 color = if (estado.respuestaCorrecta == true) {
@@ -169,7 +178,7 @@ fun JuegoScreen(
             exit = fadeOut()
         ) {
             Text(
-                text = "¿La traducción es correcta?",
+                text = sentido.elegir("¿La traducción es correcta?", "Çeviri doğru mu?"),
                 style = MaterialTheme.typography.titleMedium
             )
         }
@@ -185,7 +194,7 @@ fun JuegoScreen(
                 modifier = Modifier.weight(1f),
                 enabled = !estado.mostrarFeedback
             ) {
-                Text("Falso")
+                Text(sentido.elegir("Falso", "Yanlış"))
             }
 
             Button(
@@ -193,7 +202,7 @@ fun JuegoScreen(
                 modifier = Modifier.weight(1f),
                 enabled = !estado.mostrarFeedback
             ) {
-                Text("Verdadero")
+                Text(sentido.elegir("Verdadero", "Doğru"))
             }
         }
 
@@ -204,11 +213,11 @@ fun JuegoScreen(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Vidas: ${"❤️".repeat(estado.vidas)}"
+                text = sentido.elegir("Vidas: ${"❤️".repeat(estado.vidas)}", "Can: ${"❤️".repeat(estado.vidas)}")
             )
 
             Text(
-                text = "Puntaje: ${estado.puntaje}"
+                text = sentido.elegir("Puntaje: ${estado.puntaje}", "Puan: ${estado.puntaje}")
             )
         }
     }
@@ -216,6 +225,7 @@ fun JuegoScreen(
 
 @Composable
 private fun JuegoTerminado(
+    sentido: Sentido,
     puntaje: Int,
     totalTarjetas: Int,
     mejorPuntaje: Int,
@@ -224,13 +234,13 @@ private fun JuegoTerminado(
 ) {
     Column(
         modifier = Modifier
-            .fillMaxSize()
+            .fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Juego terminado",
+            text = sentido.elegir("Juego terminado", "Oyun bitti"),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
@@ -238,14 +248,14 @@ private fun JuegoTerminado(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Puntaje: $puntaje / $totalTarjetas",
+            text = sentido.elegir("Puntaje: $puntaje / $totalTarjetas", "Puan: $puntaje / $totalTarjetas"),
             style = MaterialTheme.typography.titleLarge
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "🏆 Mejor puntaje: $mejorPuntaje",
+            text = sentido.elegir("🏆 Mejor puntaje: $mejorPuntaje", "🏆 Rekor: $mejorPuntaje"),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.primary
         )
@@ -256,7 +266,7 @@ private fun JuegoTerminado(
             onClick = onReiniciar,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Jugar nuevamente")
+            Text(sentido.elegir("Jugar nuevamente", "Yeniden oyna"))
         }
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -265,7 +275,7 @@ private fun JuegoTerminado(
             onClick = onVolverInicio,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Volver al inicio")
+            Text(sentido.elegir("Volver al inicio", "Ana sayfaya dön"))
         }
     }
 }

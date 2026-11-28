@@ -31,7 +31,13 @@ val vocabulario = listOf(
     Palabra("Luna", "Ay", "Veo la luna.", "Ayı görüyorum.", "🌙"),
     Palabra("Libro", "Kitap", "Estoy leyendo un libro.", "Bir kitap okuyorum.", "📚"),
     Palabra("Manzana", "Elma", "La manzana es roja.", "Elma kırmızı.", "🍎"),
-    Palabra("Bicicleta", "Bisiklet", "Mi bicicleta es azul.", "Bisikletim mavi.", "🚲")
+    Palabra("Bicicleta", "Bisiklet", "Mi bicicleta es azul.", "Bisikletim mavi.", "🚲"),
+    Palabra("Perro", "Köpek", "El perro juega en el parque.", "Köpek parkta oynuyor.", "🐶"),
+    Palabra("Sol", "Güneş", "El sol brilla hoy.", "Bugün güneş parlıyor.", "☀️"),
+    Palabra("Casa", "Ev", "Mi casa es grande.", "Evim büyük.", "🏠"),
+    Palabra("Café", "Kahve", "Quiero un café.", "Bir kahve istiyorum.", "☕"),
+    Palabra("Amigo", "Arkadaş", "Tengo un buen amigo.", "İyi bir arkadaşım var.", "🤝"),
+    Palabra("Música", "Müzik", "Escucho música todos los días.", "Her gün müzik dinliyorum.", "🎵")
 )
 
 private val separadores = Regex("[\\p{P}\\s]+")
